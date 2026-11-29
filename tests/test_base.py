@@ -15,4 +15,5 @@ def test_importing_mirakuru() -> None:
     assert "ExecutorError" in globals()
     assert "TimeoutExpired" in globals()
     assert "AlreadyRunning" in globals()
+    assert "ExecutorNotRunning" in globals()
     assert "ProcessExitedWithError" in globals()

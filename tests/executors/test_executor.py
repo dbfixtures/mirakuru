@@ -14,7 +14,7 @@ import pytest
 
 from mirakuru import Executor
 from mirakuru.base import SimpleExecutor
-from mirakuru.exceptions import ProcessExitedWithError, TimeoutExpired
+from mirakuru.exceptions import ExecutorNotRunning, ProcessExitedWithError, TimeoutExpired
 from tests import (
     SAMPLE_DAEMON_PATH,
     SLEEP_300,
@@ -137,6 +137,35 @@ def test_context_stopped() -> None:
             assert executor.running() is False
         assert executor.running() is True
 
+    assert executor.running() is False
+
+
+def test_context_stopped_restarts_after_block_exception() -> None:
+    """The executor is started again when the stopped block raises."""
+    executor = SimpleExecutor(SLEEP_300)
+    with executor:
+        try:
+            with executor.stopped():
+                raise ValueError("block failed")
+        except ValueError as exc:
+            assert str(exc) == "block failed"
+        assert executor.running() is True
+
+    assert executor.running() is False
+
+
+def test_context_stopped_requires_running_executor() -> None:
+    """The block does not run when the executor was never started."""
+    executor = SimpleExecutor(SLEEP_300)
+    block_ran = False
+    try:
+        with executor.stopped():
+            block_ran = True
+    except ExecutorNotRunning as exc:
+        assert "is not running" in str(exc)
+    else:
+        raise AssertionError("expected ExecutorNotRunning")
+    assert block_ran is False
     assert executor.running() is False
 
 

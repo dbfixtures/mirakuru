@@ -47,6 +47,7 @@ from mirakuru.base_env import processes_with_env
 from mirakuru.compat import SIGKILL, split_command_line
 from mirakuru.exceptions import (
     AlreadyRunning,
+    ExecutorNotRunning,
     ProcessExitedWithError,
     ProcessFinishedWithError,
     TimeoutExpired,
@@ -494,9 +495,12 @@ class SimpleExecutor:  # pylint:disable=too-many-instance-attributes
         :yields: itself
         :rtype: SimpleExecutor
         """
-        if self.running():
-            self.stop()
+        if not self.running():
+            raise ExecutorNotRunning(self)
+        self.stop()
+        try:
             yield self
+        finally:
             self.start()
 
     def kill(self, wait: bool = True, sig: int | None = None) -> Self:

@@ -70,6 +70,12 @@ class AlreadyRunning(ExecutorError):
         super().__init__(executor, message)
 
 
+class ExecutorNotRunning(ExecutorError):
+    """Raised when an operation requires a running executor."""
+
+    _MESSAGE = "Executor {executor} is not running."
+
+
 class ProcessExitedWithError(ExecutorError):
     """Raised when the process invoked by the executor returns a non-zero code.
 
