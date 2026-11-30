@@ -34,19 +34,17 @@ def test_timeout_expired_owns_its_message() -> None:
     assert str(exc) == "Executor executor timed out after 5 seconds"
 
 
-def test_already_running_owns_its_message_without_port() -> None:
+def test_already_running_from_executor_owns_its_message() -> None:
     """Without a configured port the message omits the port hint."""
-    """Without a configured port the message omits the port hint."""
-    exc = AlreadyRunning(_executor())
+    exc = AlreadyRunning.from_executor(_executor())
 
     assert str(exc).endswith("terminated or killed.")
     assert "listening on" not in str(exc)
 
 
-def test_already_running_owns_its_message_with_port() -> None:
+def test_already_running_from_executor_with_port_owns_its_message() -> None:
     """With a configured port the message explains who may hold it."""
-    """With a configured port the message explains who may hold it."""
-    exc = AlreadyRunning(_executor(port=8080))
+    exc = AlreadyRunning.from_executor_with_port(_executor(port=8080), 8080)
 
     assert str(exc).endswith("listening on 8080 port.")
 

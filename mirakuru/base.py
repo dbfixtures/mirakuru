@@ -615,7 +615,10 @@ class Executor(SimpleExecutor):
         """
         if self.pre_start_check():
             # Some other executor (or process) is running with same config:
-            raise AlreadyRunning(self)
+            port = getattr(self, "port", None)
+            if port is not None:
+                raise AlreadyRunning.from_executor_with_port(self, port)
+            raise AlreadyRunning.from_executor(self)
 
         super().start()
 
