@@ -66,13 +66,22 @@ source-include = [ "CHANGES.rst" ]
 target-version = "py311"
 line-length = 100
 
+[tool.ruff.lint.per-file-ignores]
+"tests/sample_daemon.py" = [ "T201" ]  # daemon writes its status to the console on purpose
+"tests/server_for_tests.py" = [ "T201" ]  # test server writes its status to the console on purpose
+"tests/signals.py" = [ "T201" ]  # signal handler writes its status to the console on purpose
+"tests/unixsocketserver_for_tests.py" = [ "T201" ]  # test server writes its status to the console on purpose
+
 [tool.ruff.lint]
 select = [
     "D",   # pydocstyle
     "E",   # pycodestyle
     "F",   # pyflakes
+    "G",   # flake8-logging-format
     "I",   # isort
+    "LOG", # flake8-logging
     "PYI", # flake8-pyi
+    "T20", # flake8-print
     "UP",  # pyupgrade
 ]
 

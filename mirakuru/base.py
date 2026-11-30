@@ -93,7 +93,7 @@ def cleanup_subprocesses() -> None:
             os.kill(pid, SIGKILL)
         except OSError as err:
             if err.errno != errno.ESRCH:
-                print("Can not kill the", pid, "leaked process", err)
+                LOG.error("Can not kill the %d leaked process", pid, exc_info=err)
 
 
 def signal_process_tree(pid: int, sig: int) -> None:
@@ -571,10 +571,10 @@ class SimpleExecutor:  # pylint:disable=too-many-instance-attributes
             if getattr(self, "process", None):
                 self.kill()
         except Exception:  # pragma: no cover
-            print("*" * 80)
-            print("Exception while deleting Executor. It is strongly suggested that you use")
-            print("it as a context manager instead.")
-            print("*" * 80)
+            LOG.exception(
+                "Exception while deleting Executor. It is strongly suggested that you use "
+                "it as a context manager instead.",
+            )
             raise
 
     def __repr__(self) -> str:
