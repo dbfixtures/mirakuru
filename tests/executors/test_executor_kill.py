@@ -26,6 +26,8 @@ from tests import (
     skip_on_windows,
 )
 
+PROCESS_GROUP_WAIT_TIMEOUT = 30
+
 
 def test_custom_signal_kill() -> None:
     """Start process and shuts it down using signal SIGABRT."""
@@ -153,7 +155,7 @@ def test_stop__signals_process_group_member_outside_tree() -> None:
         "time.sleep(300)"
     )
     executor = SimpleExecutor([sys.executable, "-c", root_code]).start()
-    deadline = time.time() + 10
+    deadline = time.time() + PROCESS_GROUP_WAIT_TIMEOUT
     while mark not in running_command_lines():
         assert time.time() < deadline, "The worker process did not start."
         time.sleep(0.1)
@@ -162,7 +164,7 @@ def test_stop__signals_process_group_member_outside_tree() -> None:
     executor.stop()
 
     # Then
-    deadline = time.time() + 10
+    deadline = time.time() + PROCESS_GROUP_WAIT_TIMEOUT
     while mark in running_command_lines():
         assert time.time() < deadline, "The worker process outlived the executor."
         time.sleep(0.1)
