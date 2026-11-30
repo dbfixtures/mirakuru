@@ -1,0 +1,1 @@
+Give the process-group cleanup test a longer wait, so slow macOS/PyPy runs do not fail the required check.
