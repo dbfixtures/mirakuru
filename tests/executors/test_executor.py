@@ -140,15 +140,18 @@ def test_context_stopped() -> None:
     assert executor.running() is False
 
 
+def _assert_stopped_block_raises(executor: SimpleExecutor) -> None:
+    """Assert that the stopped block propagates its exception."""
+    with pytest.raises(ValueError, match="block failed"):
+        with executor.stopped():
+            raise ValueError("block failed")
+
+
 def test_context_stopped_restarts_after_block_exception() -> None:
     """The executor is started again when the stopped block raises."""
     executor = SimpleExecutor(SLEEP_300)
     with executor:
-        try:
-            with executor.stopped():
-                raise ValueError("block failed")
-        except ValueError as exc:
-            assert str(exc) == "block failed"
+        _assert_stopped_block_raises(executor)
         assert executor.running() is True
 
     assert executor.running() is False
