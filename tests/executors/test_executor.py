@@ -157,6 +157,38 @@ def test_context_stopped_restarts_after_block_exception() -> None:
     assert executor.running() is False
 
 
+def test_context_stopped_preserves_block_exception_when_restart_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A restart failure does not hide the exception raised by the block."""
+    executor = SimpleExecutor(SLEEP_300)
+
+    def fail_start() -> None:
+        raise RuntimeError("restart failed")
+
+    with executor:
+        monkeypatch.setattr(executor, "start", fail_start)
+        with pytest.raises(ValueError, match="block failed"):
+            with executor.stopped():
+                raise ValueError("block failed")
+
+
+def test_context_stopped_propagates_restart_failure_after_normal_exit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A restart failure after a normal block is propagated."""
+    executor = SimpleExecutor(SLEEP_300)
+
+    def fail_start() -> None:
+        raise RuntimeError("restart failed")
+
+    with executor:
+        monkeypatch.setattr(executor, "start", fail_start)
+        with pytest.raises(RuntimeError, match="restart failed"):
+            with executor.stopped():
+                pass
+
+
 def test_context_stopped_requires_running_executor() -> None:
     """The block does not run when the executor was never started."""
     executor = SimpleExecutor(SLEEP_300)

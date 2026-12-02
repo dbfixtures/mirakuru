@@ -500,7 +500,13 @@ class SimpleExecutor:  # pylint:disable=too-many-instance-attributes
         self.stop()
         try:
             yield self
-        finally:
+        except BaseException:
+            try:
+                self.start()
+            except Exception:
+                LOG.exception("Could not restart executor after the stopped block raised")
+            raise
+        else:
             self.start()
 
     def kill(self, wait: bool = True, sig: int | None = None) -> Self:
