@@ -142,9 +142,11 @@ def test_stop__signals_process_group_member_outside_tree() -> None:
     """
     # Given
     mark = uuid.uuid4().hex
-    worker_code = f"import time; time.sleep(300)  # {mark}"
+    # The parents carry the mark reversed, so only the worker's command line
+    # holds it and the wait below does not end before the worker starts.
     intermediary_code = (
-        f"import subprocess, sys; subprocess.Popen([sys.executable, '-c', {worker_code!r}])"
+        "import subprocess, sys; subprocess.Popen("
+        f"[sys.executable, '-c', 'import time; time.sleep(300)', {mark[::-1]!r}[::-1]])"
     )
     root_code = (
         "import os, subprocess, sys, time; "
