@@ -142,9 +142,11 @@ def test_stop__signals_process_group_member_outside_tree() -> None:
     """
     # Given
     mark = uuid.uuid4().hex
-    worker_code = f"import time; time.sleep(300)  # {mark}"
+    # The parents carry the mark reversed, so only the worker's command line
+    # holds it and the wait below does not end before the worker starts.
     intermediary_code = (
-        f"import subprocess, sys; subprocess.Popen([sys.executable, '-c', {worker_code!r}])"
+        "import subprocess, sys; subprocess.Popen("
+        f"[sys.executable, '-c', 'import time; time.sleep(300)', {mark[::-1]!r}[::-1]])"
     )
     root_code = (
         "import os, subprocess, sys, time; "
@@ -153,9 +155,21 @@ def test_stop__signals_process_group_member_outside_tree() -> None:
         "time.sleep(300)"
     )
     executor = SimpleExecutor([sys.executable, "-c", root_code]).start()
+
+    def worker_left_tree() -> bool:
+        workers = {
+            process.pid
+            for process in psutil.process_iter(["cmdline"])
+            if mark in " ".join(process.info["cmdline"] or ())
+        }
+        descendants = {
+            process.pid for process in psutil.Process(executor.process.pid).children(recursive=True)
+        }
+        return bool(workers) and not workers & descendants
+
     deadline = time.time() + 10
-    while mark not in running_command_lines():
-        assert time.time() < deadline, "The worker process did not start."
+    while not worker_left_tree():
+        assert time.time() < deadline, "The worker process did not leave the process tree."
         time.sleep(0.1)
 
     # When
