@@ -157,13 +157,13 @@ def test_stop__signals_process_group_member_outside_tree() -> None:
     executor = SimpleExecutor([sys.executable, "-c", root_code]).start()
 
     def worker_left_tree() -> bool:
-        descendants = {
-            process.pid for process in psutil.Process(executor.process.pid).children(recursive=True)
-        }
         workers = {
             process.pid
             for process in psutil.process_iter(["cmdline"])
             if mark in " ".join(process.info["cmdline"] or ())
+        }
+        descendants = {
+            process.pid for process in psutil.Process(executor.process.pid).children(recursive=True)
         }
         return bool(workers) and not workers & descendants
 
