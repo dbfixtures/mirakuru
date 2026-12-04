@@ -446,7 +446,7 @@ wheels = [
 
 [[package]]
 name = "mirakuru"
-version = "3.1.0"
+version = "4.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "psutil", marker = "sys_platform != 'cygwin'" },

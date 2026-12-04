@@ -3,6 +3,29 @@ CHANGELOG
 
 .. towncrier release notes start
 
+mirakuru 4.0.0 (2026-12-04)
+===========================
+
+Breaking changes
+----------------
+
+- On Windows, run the command through a shell only when ``shell=True`` is passed, as on POSIX. A command given as a string is passed to Windows unsplit, and ``command_parts`` holds it split by the Windows rules instead of the POSIX shell ones. (`#1214 <https://github.com/dbfixtures/mirakuru/issues/1214>`_)
+
+
+Features
+--------
+
+- Run ``SimpleExecutor`` and ``Executor`` on Windows. ``stop()`` there expects the process to exit with the stop signal's number, as ``TerminateProcess`` sets it, instead of its negative. (`#1214 <https://github.com/dbfixtures/mirakuru/issues/1214>`_)
+- On Windows, stop a process gracefully by passing ``signal.CTRL_BREAK_EVENT`` as the stop signal. The event goes to the process group once, and ``stop()`` then expects the exit code ``STATUS_CONTROL_C_EXIT`` (``0xC000013A``), which a process gets when it doesn't handle the event. (`#1222 <https://github.com/dbfixtures/mirakuru/issues/1222>`_)
+
+
+Miscellaneous
+-------------
+
+- `#1203 <https://github.com/dbfixtures/mirakuru/issues/1203>`_, `#1207 <https://github.com/dbfixtures/mirakuru/issues/1207>`_
+- Run macOS tests on macos-latest, as GitHub retired the macos-14 runner.
+
+
 mirakuru 3.1.0 (2026-11-03)
 ===========================
 
