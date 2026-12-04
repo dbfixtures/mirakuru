@@ -168,9 +168,7 @@ def test_context_stopped_preserves_block_exception_when_restart_fails(
 
     with executor:
         monkeypatch.setattr(executor, "start", fail_start)
-        with pytest.raises(ValueError, match="block failed"):
-            with executor.stopped():
-                raise ValueError("block failed")
+        _assert_stopped_block_raises(executor)
 
 
 def test_context_stopped_propagates_restart_failure_after_normal_exit(
@@ -192,15 +190,8 @@ def test_context_stopped_propagates_restart_failure_after_normal_exit(
 def test_context_stopped_requires_running_executor() -> None:
     """The block does not run when the executor was never started."""
     executor = SimpleExecutor(SLEEP_300)
-    block_ran = False
-    try:
-        with executor.stopped():
-            block_ran = True
-    except ExecutorNotRunning as exc:
-        assert "is not running" in str(exc)
-    else:
-        raise AssertionError("expected ExecutorNotRunning")
-    assert block_ran is False
+    with pytest.raises(ExecutorNotRunning, match="is not running"):
+        executor.stopped().__enter__()
     assert executor.running() is False
 
 
