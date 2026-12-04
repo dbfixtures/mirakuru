@@ -24,6 +24,7 @@ from mirakuru.base import Executor, SimpleExecutor
 from mirakuru.exceptions import (
     AlreadyRunning,
     ExecutorError,
+    ExecutorNotRunning,
     ProcessExitedWithError,
     TimeoutExpired,
 )
@@ -46,6 +47,7 @@ __all__ = (
     "ExecutorError",
     "TimeoutExpired",
     "AlreadyRunning",
+    "ExecutorNotRunning",
     "ProcessExitedWithError",
 )
 

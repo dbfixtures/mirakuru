@@ -5,6 +5,7 @@ from typing import cast
 from mirakuru.base import SimpleExecutor
 from mirakuru.exceptions import (
     AlreadyRunning,
+    ExecutorNotRunning,
     ProcessExitedWithError,
     ProcessFinishedWithError,
     TimeoutExpired,
@@ -69,3 +70,10 @@ def test_process_finished_with_error_inherits_the_message() -> None:
 
     assert isinstance(exc, ProcessExitedWithError)
     assert "exited with a non-zero code: 1." in str(exc)
+
+
+def test_executor_not_running_owns_its_message() -> None:
+    """The executor is named when stopped() is used before starting it."""
+    exc = ExecutorNotRunning(_executor())
+
+    assert str(exc) == "Executor executor is not running."

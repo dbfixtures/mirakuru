@@ -1,0 +1,1 @@
+``SimpleExecutor.stopped()`` starts the process again when its block raises, preserves the block exception if the restart fails, and raises ``ExecutorNotRunning`` when the executor is not running.
