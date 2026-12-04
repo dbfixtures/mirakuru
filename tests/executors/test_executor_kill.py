@@ -155,9 +155,21 @@ def test_stop__signals_process_group_member_outside_tree() -> None:
         "time.sleep(300)"
     )
     executor = SimpleExecutor([sys.executable, "-c", root_code]).start()
+
+    def worker_left_tree() -> bool:
+        descendants = {
+            process.pid for process in psutil.Process(executor.process.pid).children(recursive=True)
+        }
+        workers = {
+            process.pid
+            for process in psutil.process_iter(["cmdline"])
+            if mark in " ".join(process.info["cmdline"] or ())
+        }
+        return bool(workers) and not workers & descendants
+
     deadline = time.time() + 10
-    while mark not in running_command_lines():
-        assert time.time() < deadline, "The worker process did not start."
+    while not worker_left_tree():
+        assert time.time() < deadline, "The worker process did not leave the process tree."
         time.sleep(0.1)
 
     # When
