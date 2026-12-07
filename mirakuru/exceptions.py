@@ -57,17 +57,33 @@ class AlreadyRunning(ExecutorError):
         " Also there might be some completely different service listening on {port} port."
     )
 
-    def __init__(self, executor: "SimpleExecutor") -> None:
-        """Exception initialization, adding the port hint when one is configured.
+    def __init__(self, executor: "SimpleExecutor", message: str | None = None) -> None:
+        """Exception initialization.
 
         :param mirakuru.base.SimpleExecutor executor: for which exception
             occurred
+        :param str message: exception message, formatted from ``_MESSAGE``
+            when not given
         """
-        message = self._MESSAGE.format(executor=executor)
-        port = getattr(executor, "port", None)
-        if port is not None:
-            message += self._PORT_MESSAGE.format(port=port)
-        super().__init__(executor, message)
+        super().__init__(
+            executor,
+            message if message is not None else self._MESSAGE.format(executor=executor),
+        )
+
+    @classmethod
+    def from_executor(cls, executor: "SimpleExecutor") -> "AlreadyRunning":
+        """Build the exception for an executor without a port hint."""
+        return cls(executor, cls._MESSAGE.format(executor=executor))
+
+    @classmethod
+    def from_executor_with_port(
+        cls,
+        executor: "SimpleExecutor",
+        port: int,
+    ) -> "AlreadyRunning":
+        """Build the exception with the port hint."""
+        message = cls._MESSAGE.format(executor=executor) + cls._PORT_MESSAGE.format(port=port)
+        return cls(executor, message)
 
 
 class ExecutorNotRunning(ExecutorError):

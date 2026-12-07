@@ -87,7 +87,7 @@ def test_already_running_message_without_port() -> None:
     """Test AlreadyRunning message for an executor that has no port."""
     executor = PidExecutor("true", FILENAME)
 
-    message = str(AlreadyRunning(executor))
+    message = str(AlreadyRunning.from_executor(executor))
 
     assert "seems to be already running" in message
     assert "port" not in message
