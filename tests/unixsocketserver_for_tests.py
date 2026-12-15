@@ -1,3 +1,4 @@
+# ruff: noqa: T201
 # Copyright (c) 2015, Doug Hellmann, All Rights Reserved
 #
 # Redistribution and use in source and binary forms, with or without

@@ -1,3 +1,4 @@
+# ruff: noqa: T201
 """Contains `block_signals` function for tests purposes."""
 
 import signal
