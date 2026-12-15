@@ -1,3 +1,4 @@
+# ruff: noqa: T201
 """Daemon sample application for tests purposes.
 
 Stopping this process is possible only by the SIGKILL signal.

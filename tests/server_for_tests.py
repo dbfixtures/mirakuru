@@ -1,3 +1,4 @@
+# ruff: noqa: T201
 """HTTP server that responses with delays used for tests.
 
 Example usage:

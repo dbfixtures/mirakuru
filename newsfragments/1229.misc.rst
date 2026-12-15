@@ -1,0 +1,1 @@
+Enable the ruff ``G``, ``LOG``, and ``T20`` rule groups and use the module logger for executor diagnostics.
