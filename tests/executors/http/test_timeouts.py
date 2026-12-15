@@ -43,13 +43,13 @@ def test_hanging_server_times_out() -> None:
     """Check that a server which never answers does not wedge the executor."""
     executor = HTTPExecutor(HTTP_HANGING_CMD, f"http://{HOST}:{PORT}/", timeout=2)
 
-    start = time.time()
+    start = time.monotonic()
     try:
         with pytest.raises(TimeoutExpired):
             start_bounded(executor, deadline=HANG_DEADLINE)
     finally:
         executor.kill()
-    elapsed = time.time() - start
+    elapsed = time.monotonic() - start
 
     assert executor.running() is False
     # The executor spends its whole budget retrying, but not a lot more.
@@ -62,13 +62,13 @@ def test_hanging_server_request_timeout() -> None:
         HTTP_HANGING_CMD, f"http://{HOST}:{PORT}/", timeout=4, request_timeout=1
     )
 
-    start = time.time()
+    start = time.monotonic()
     try:
         with pytest.raises(TimeoutExpired):
             start_bounded(executor, deadline=HANG_DEADLINE)
     finally:
         executor.kill()
-    elapsed = time.time() - start
+    elapsed = time.monotonic() - start
 
     assert executor.running() is False
     assert 4 <= elapsed < HANG_DEADLINE
