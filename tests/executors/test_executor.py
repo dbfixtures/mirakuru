@@ -364,7 +364,7 @@ def test_remaining_timeout() -> None:
     try:
         assert executor._remaining_timeout == pytest.approx(5, abs=0.5)
 
-        with mock.patch("mirakuru.base.time.time", return_value=executor._endtime - 2):
+        with mock.patch("mirakuru.base.time.monotonic", return_value=executor._endtime - 2):
             assert executor._remaining_timeout == 2
     finally:
         executor.stop()
@@ -376,7 +376,7 @@ def test_remaining_timeout_does_not_go_negative() -> None:
 
     executor.start()
     try:
-        with mock.patch("mirakuru.base.time.time", return_value=executor._endtime + 10):
+        with mock.patch("mirakuru.base.time.monotonic", return_value=executor._endtime + 10):
             assert executor._remaining_timeout == 0
             assert executor.check_timeout() is False
     finally:
@@ -409,8 +409,27 @@ def test_check_timeout_implies_time_left() -> None:
     executor.start()
     try:
         for offset in (0, 1, 4.999, 5, 6):
-            with mock.patch("mirakuru.base.time.time", return_value=executor._endtime - offset):
+            with mock.patch(
+                "mirakuru.base.time.monotonic", return_value=executor._endtime - offset
+            ):
                 if executor.check_timeout():
                     assert executor._remaining_timeout > 0
     finally:
         executor.stop()
+
+
+def test_deadline_ignores_wall_clock_adjustments() -> None:
+    """Keep the timeout duration stable when the system clock changes."""
+    executor = SimpleExecutor(SLEEP_300, timeout=5)
+    wall_clock = [1_000.0]
+    monotonic_clock = [100.0]
+
+    with (
+        mock.patch("mirakuru.base.time.time", side_effect=lambda: wall_clock[0]),
+        mock.patch("mirakuru.base.time.monotonic", side_effect=lambda: monotonic_clock[0]),
+    ):
+        executor._set_timeout()
+        wall_clock[0] -= 3_600
+        monotonic_clock[0] += 2
+
+        assert executor._remaining_timeout == pytest.approx(3)

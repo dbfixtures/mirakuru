@@ -361,7 +361,7 @@ class SimpleExecutor:  # pylint:disable=too-many-instance-attributes
 
     def _set_timeout(self) -> None:
         """Set timeout for possible wait."""
-        self._endtime = time.time() + self._timeout
+        self._endtime = time.monotonic() + self._timeout
 
     @property
     def _remaining_timeout(self) -> float:
@@ -373,7 +373,7 @@ class SimpleExecutor:  # pylint:disable=too-many-instance-attributes
         """
         if self._endtime is None:
             return math.inf
-        return max(self._endtime - time.time(), 0)
+        return max(self._endtime - time.monotonic(), 0)
 
     def _clear_process(self) -> None:
         """Close stdin/stdout of subprocess.
