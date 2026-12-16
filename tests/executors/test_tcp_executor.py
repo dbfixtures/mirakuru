@@ -1,5 +1,6 @@
 """TCPExecutor tests."""
 
+import errno
 import logging
 import socket
 import sys
@@ -34,6 +35,36 @@ def nc_command(port: int, sleep_seconds: int = 2) -> tuple[str, ...]:
         f"time.sleep(300)"
     )
     return (sys.executable, "-c", script)
+
+
+@pytest.mark.parametrize(
+    ("family", "host"),
+    [(socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")],
+    ids=["ipv4", "ipv6"],
+)
+def test_tcp_readiness(family: socket.AddressFamily, host: str) -> None:
+    """Recognize a listening socket in either address family."""
+    try:
+        listener = socket.socket(family, socket.SOCK_STREAM)
+    except OSError as exc:
+        if family == socket.AF_INET6 and exc.errno in {errno.EAFNOSUPPORT, errno.EPROTONOSUPPORT}:
+            pytest.skip(f"IPv6 sockets are unavailable: {exc}")
+        raise
+
+    with listener:
+        try:
+            listener.bind((host, 0))
+        except OSError as exc:
+            if family == socket.AF_INET6 and exc.errno == errno.EADDRNOTAVAIL:
+                pytest.skip(f"IPv6 loopback is unavailable: {exc}")
+            raise
+
+        executor = TCPExecutor((sys.executable, "-c", "pass"), host, port=listener.getsockname()[1])
+        assert executor.pre_start_check() is False
+
+        listener.listen()
+        assert executor.pre_start_check() is True
+        assert executor.after_start_check() is True
 
 
 def test_start_and_wait(caplog: LogCaptureFixture) -> None:

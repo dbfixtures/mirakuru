@@ -67,14 +67,10 @@ class TCPExecutor(Executor):
             TCP connections as defined in initializer.
         """
         try:
-            sock = socket.socket()
-            sock.connect((self.host, self.port))
-            return True
-        except (TimeoutError, OSError):
+            with socket.create_connection((self.host, self.port)):
+                return True
+        except OSError:
             return False
-        finally:
-            # close socket manually for sake of PyPy
-            sock.close()
 
     def after_start_check(self) -> bool:
         """Check if process accepts connections.

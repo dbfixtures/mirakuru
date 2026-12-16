@@ -1,0 +1,1 @@
+Detect IPv6 listeners in ``TCPExecutor`` readiness checks.
