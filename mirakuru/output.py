@@ -187,6 +187,11 @@ class OutputExecutor(SimpleExecutor):
             _ = raw.read(len(preview))
             tail = data[data.rfind(b"\n") + 1 :]
             self._carry_over[output.fileno()] = tail[-MAX_CARRY_OVER:]
+            # A banner that arrived without a terminating newline has still
+            # arrived. Nothing else may ever be written, so waiting for the
+            # end of its line would hold the caller until its timeout expires.
+            if match is not None:
+                return True, True
             return False, False
         # The carry over never holds a newline, so the one found above is part
         # of the peeked data. Stop right after it, leaving everything the

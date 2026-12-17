@@ -107,3 +107,17 @@ def test_executor_dont_start() -> None:
         executor.start()
 
     assert executor.running() is False
+
+
+def test_executor_waits_for_banner_without_newline() -> None:
+    """A banner that is never followed by a newline still starts the executor.
+
+    The banner is the last thing the process writes. Waiting for the end of its
+    line would keep the executor going until the timeout kills a process that
+    was up.
+    """
+    command = 'bash -c "printf ready; sleep 100"'
+    executor = OutputExecutor(command, "ready", timeout=5).start()
+
+    assert executor.running() is True
+    executor.stop()
