@@ -36,6 +36,30 @@ def nc_command(port: int, sleep_seconds: int = 2) -> tuple[str, ...]:
     return (sys.executable, "-c", script)
 
 
+@pytest.mark.parametrize(
+    ("family", "host"),
+    [
+        pytest.param(socket.AF_INET, "127.0.0.1", id="ipv4"),
+        pytest.param(
+            socket.AF_INET6,
+            "::1",
+            marks=pytest.mark.skipif(not socket.has_ipv6, reason="IPv6 sockets are unavailable"),
+            id="ipv6",
+        ),
+    ],
+)
+def test_tcp_readiness(family: socket.AddressFamily, host: str) -> None:
+    """Recognize a listening socket in either address family."""
+    with socket.socket(family, socket.SOCK_STREAM) as listener:
+        listener.bind((host, 0))
+        executor = TCPExecutor((sys.executable, "-c", "pass"), host, port=listener.getsockname()[1])
+        assert executor.pre_start_check() is False
+
+        listener.listen()
+        assert executor.pre_start_check() is True
+        assert executor.after_start_check() is True
+
+
 def test_start_and_wait(caplog: LogCaptureFixture) -> None:
     """Test if the executor awaits for a process to accept connections."""
     test_port = _find_free_port()
