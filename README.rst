@@ -338,6 +338,39 @@ Mirakuru encourages methods chaining so you can inline some operations, e.g.:
 
     command_stdout = SimpleExecutor('my_special_process').start().stop().output
 
+Waiting for both TCP and a Unix socket
+++++++++++++++++++++++++++++++++++++++
+
+A service such as MySQL can expose both a TCP port and a Unix socket. If tests
+use both, combine the two executors so startup waits for both endpoints:
+
+.. code-block:: python
+
+    from mirakuru import TCPExecutor, UnixSocketExecutor
+
+    class MySQLExecutor(TCPExecutor, UnixSocketExecutor):
+        def pre_start_check(self) -> bool:
+            return TCPExecutor.pre_start_check(self) or UnixSocketExecutor.pre_start_check(self)
+
+        def after_start_check(self) -> bool:
+            return TCPExecutor.pre_start_check(self) and UnixSocketExecutor.pre_start_check(self)
+
+    executor = MySQLExecutor(
+        command, host="127.0.0.1", port=3306, socket_name="/tmp/mysql.sock"
+    )
+
+Pass the command that starts your service and the endpoints it is configured to
+listen on. With the bases in this order, ``TCPExecutor.__init__`` takes
+``host`` and ``port`` and forwards ``socket_name`` to
+``UnixSocketExecutor.__init__`` through ``super()``.
+
+Before starting, either endpoint accepting connections is enough for
+``start()`` to raise ``AlreadyRunning``. Once the process starts, both endpoints
+must accept connections before the executor reports it ready. Call each
+parent's ``pre_start_check()`` directly in both methods. The parents'
+``after_start_check()`` methods call ``self.pre_start_check()``, which would run
+the combined ``or`` check during startup.
+
 Contributing and reporting bugs
 -------------------------------
 
