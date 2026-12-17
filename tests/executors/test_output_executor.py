@@ -121,3 +121,17 @@ def test_executor_waits_for_banner_without_newline() -> None:
 
     assert executor.running() is True
     executor.stop()
+
+
+def test_executor_keeps_output_written_after_a_banner_without_a_newline() -> None:
+    """Text after the banner stays readable when its line is never terminated.
+
+    The banner is reported as soon as it matches, so the rest of that line must
+    be left in the pipe rather than consumed along with it.
+    """
+    command = 'bash -c "printf readySUFFIX; sleep 1"'
+    executor = OutputExecutor(command, "ready", timeout=5).start()
+
+    assert executor.running() is True
+    assert executor.output().read(6) == "SUFFIX"
+    executor.stop()
