@@ -7,15 +7,14 @@ produced before the expected banner appears.
 This test intentionally generates a large amount of stdout noise before
 printing the banner. On a correct implementation, OutputExecutor should
 handle the stream and detect the banner within the timeout, starting the
-process successfully. Due to the bug, this currently times out/hangs,
-so we mark the test as xfail until the bug is fixed.
+process successfully.
 
 See: https://github.com/dbfixtures/mirakuru/issues/98
 """
 
 import subprocess
 
-from mirakuru import OutputExecutor, TimeoutExpired
+from mirakuru import OutputExecutor
 from tests import skip_on_windows
 
 pytestmark = skip_on_windows(issue=1218)
@@ -50,8 +49,5 @@ def test_output_executor_handles_large_output_before_banner() -> None:
         stderr=subprocess.PIPE,
     )
 
-    try:
-        with executor:
-            assert executor.running() is True
-    except TimeoutExpired as err:
-        raise AssertionError(f"OutputExecutor should not hang. {executor.output()}") from err
+    with executor:
+        assert executor.running() is True

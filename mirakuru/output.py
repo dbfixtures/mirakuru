@@ -78,7 +78,7 @@ class OutputExecutor(SimpleExecutor):
         # Also keep a bytes-compiled regex to operate on raw peeked bytes.
         try:
             self._banner_bytes = re.compile(self._banner.pattern.encode("utf-8"))
-        except (AttributeError, UnicodeEncodeError, re.error):
+        except (AttributeError, TypeError, UnicodeEncodeError, re.error):
             # Preserve the fallback when the text pattern cannot be compiled as bytes.
             self._banner_bytes = re.compile(str(banner).encode("utf-8"))
         # Per descriptor remainder of the last, not yet terminated line that
