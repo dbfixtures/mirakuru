@@ -78,8 +78,8 @@ class OutputExecutor(SimpleExecutor):
         # Also keep a bytes-compiled regex to operate on raw peeked bytes.
         try:
             self._banner_bytes = re.compile(self._banner.pattern.encode("utf-8"))
-        except Exception:
-            # Fallback: a simple utf-8 encode of provided banner string
+        except (AttributeError, UnicodeEncodeError, re.error):
+            # Preserve the fallback when the text pattern cannot be compiled as bytes.
             self._banner_bytes = re.compile(str(banner).encode("utf-8"))
         # Per descriptor remainder of the last, not yet terminated line that
         # has already been consumed. See `_consume_chunk`.

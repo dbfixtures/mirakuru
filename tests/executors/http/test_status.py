@@ -26,7 +26,7 @@ pytestmark = [pytest.mark.xdist_group(name=XDIST_GROUP), skip_on_windows(issue=1
         ("(200|404)", False),
     ),
 )
-def test_http_status_codes(accepted_status: None | int | str, expected_timeout: bool) -> None:
+def test_http_status_codes(accepted_status: int | str | None, expected_timeout: bool) -> None:
     """Test how 'status' argument influences executor start."""
     kwargs: dict[str, Any] = {
         "command": HTTP_NORMAL_CMD,

@@ -186,9 +186,9 @@ class SimpleExecutor:  # pylint:disable=too-many-instance-attributes
         kill_signal: int = SIGKILL,
         expected_returncode: int | None = None,
         envvars: dict[str, str] | None = None,
-        stdin: None | int | IO[Any] = subprocess.PIPE,
-        stdout: None | int | IO[Any] = subprocess.PIPE,
-        stderr: None | int | IO[Any] = None,
+        stdin: int | IO[Any] | None = subprocess.PIPE,
+        stdout: int | IO[Any] | None = subprocess.PIPE,
+        stderr: int | IO[Any] | None = None,
         popen_kwargs: dict[str, Any] | None = None,
     ) -> None:
         """Initialize executor.

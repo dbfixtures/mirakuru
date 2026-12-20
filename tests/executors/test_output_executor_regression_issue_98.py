@@ -53,5 +53,5 @@ def test_output_executor_handles_large_output_before_banner() -> None:
     try:
         with executor:
             assert executor.running() is True
-    except TimeoutExpired:
-        assert False, f"OutputExecutor should not hang. {executor.output()}"
+    except TimeoutExpired as err:
+        raise AssertionError(f"OutputExecutor should not hang. {executor.output()}") from err

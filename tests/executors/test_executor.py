@@ -286,9 +286,9 @@ def test_executor_raises_if_process_exits_with_error() -> None:
     failing_executor = Executor(
         [sys.executable, "-c", f"raise SystemExit({error_code!s})"], timeout=5
     )
-    failing_executor.pre_start_check = mock.Mock(return_value=False)  # type: ignore
+    failing_executor.pre_start_check = mock.Mock(return_value=False)  # type: ignore[method-assign]
     # After-start check will keep returning False to let the process terminate.
-    failing_executor.after_start_check = mock.Mock(return_value=False)  # type: ignore
+    failing_executor.after_start_check = mock.Mock(return_value=False)  # type: ignore[method-assign]
 
     with pytest.raises(ProcessExitedWithError) as exc:
         failing_executor.start()
@@ -311,8 +311,8 @@ def test_executor_ignores_processes_exiting_with_0() -> None:
     # We execute a process that will return zero. In order to give the process
     # enough time to return we keep the polling loop spinning for a second.
     executor = Executor([sys.executable, "-c", "raise SystemExit(0)"], timeout=1.0)
-    executor.pre_start_check = mock.Mock(return_value=False)  # type: ignore
-    executor.after_start_check = mock.Mock(return_value=False)  # type: ignore
+    executor.pre_start_check = mock.Mock(return_value=False)  # type: ignore[method-assign]
+    executor.after_start_check = mock.Mock(return_value=False)  # type: ignore[method-assign]
 
     with pytest.raises(TimeoutExpired):
         # We keep the post-checks spinning forever so it eventually times out.

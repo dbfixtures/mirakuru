@@ -17,7 +17,7 @@ import daemon
 
 sys.path.append(os.getcwd())
 
-from tests.signals import block_signals  # noqa: E402
+from tests.signals import block_signals
 
 with daemon.DaemonContext(initgroups=False):
     block_signals()

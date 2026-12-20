@@ -66,10 +66,17 @@ source-include = [ "CHANGES.rst" ]
 target-version = "py311"
 line-length = 100
 
+[tool.ruff.lint.per-file-ignores]
+"tests/executors/http/test_timeouts.py" = [ "BLE001" ]  # Re-raise all thread failures in the test thread.
+
 [tool.ruff.lint]
 select = [
     "A",   # flake8-builtins
+    "ARG", # flake8-unused-arguments
+    "B",   # flake8-bugbear
+    "BLE", # flake8-blind-except
     "D",   # pydocstyle
+    "DTZ", # flake8-datetimez
     "E",   # pycodestyle
     "ERA", # eradicate
     "EXE", # flake8-executable
@@ -81,7 +88,12 @@ select = [
     "ISC", # flake8-implicit-str-concat
     "LOG", # flake8-logging
     "N",   # pep8-naming
+    "PGH", # pygrep-hooks
+    "PLE", # Pylint errors
+    "PLW", # Pylint warnings
     "PYI", # flake8-pyi
+    "RUF", # Ruff-specific rules
+    "T10", # flake8-debugger
     "T20", # flake8-print
     "TD",  # flake8-todos
     "UP",  # pyupgrade
