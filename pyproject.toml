@@ -66,9 +66,6 @@ source-include = [ "CHANGES.rst" ]
 target-version = "py311"
 line-length = 100
 
-[tool.ruff.lint.per-file-ignores]
-"mirakuru/exceptions.py" = [ "N818" ]  # Preserve public exception names; see #1254.
-
 [tool.ruff.lint]
 select = [
     "A",   # flake8-builtins
