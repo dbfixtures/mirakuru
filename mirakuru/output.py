@@ -154,7 +154,8 @@ class OutputExecutor(SimpleExecutor):
         has been reported readable, as peeking into an empty buffer would block.
 
         Returns a pair (found, exhausted):
-        - found: banner was detected and consumed up to end-of-line.
+        - found: banner was detected and consumed up to the end of the match, or
+          up to the end of its line when that line is already terminated.
         - exhausted: nothing has been consumed, either because no more data is
           immediately available or because the stream is at its end, so the
           caller's inner draining loop should break. Only meaningful when the
@@ -178,16 +179,22 @@ class OutputExecutor(SimpleExecutor):
         data = carry_over + preview
 
         match = self._banner_bytes.search(data)
-        newline = -1 if match is None else data.find(b"\n", match.end())
-        if newline == -1:
-            # Either the banner has not shown up yet, or it did but its line is
-            # not terminated yet - in which case everything peeked is part of
-            # that unfinished line. Both cases are safe to consume as a whole,
-            # keeping whatever follows the last newline for the next round.
+        if match is None:
+            # No banner yet: everything peeked is part of the unfinished line,
+            # so consume it as a whole, keeping whatever follows the last
+            # newline for the next round.
             _ = raw.read(len(preview))
             tail = data[data.rfind(b"\n") + 1 :]
             self._carry_over[output.fileno()] = tail[-MAX_CARRY_OVER:]
             return False, False
+        newline = data.find(b"\n", match.end())
+        if newline == -1:
+            # The banner is here but its line is not terminated yet. Report it
+            # now and consume only through the match, so whatever the process
+            # wrote after the banner stays in the pipe for the caller.
+            _ = raw.read(max(match.end() - len(carry_over), 0))
+            self._carry_over.pop(output.fileno(), None)
+            return True, True
         # The carry over never holds a newline, so the one found above is part
         # of the peeked data. Stop right after it, leaving everything the
         # process wrote past the banner for the caller to read.

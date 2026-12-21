@@ -1,0 +1,1 @@
+``OutputExecutor`` reports a banner that is the last thing a process writes, with no newline after it, instead of waiting for the end of its line and then timing out.
