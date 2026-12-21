@@ -66,9 +66,6 @@ source-include = [ "CHANGES.rst" ]
 target-version = "py311"
 line-length = 100
 
-[tool.ruff.lint.per-file-ignores]
-"tests/executors/http/test_timeouts.py" = [ "BLE001" ]  # Re-raise all thread failures in the test thread.
-
 [tool.ruff.lint]
 select = [
     "A",   # flake8-builtins
