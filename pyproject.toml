@@ -70,13 +70,20 @@ line-length = 100
 select = [
     "D",   # pydocstyle
     "E",   # pycodestyle
+    "ERA", # eradicate
+    "EXE", # flake8-executable
     "F",   # pyflakes
     "G",   # flake8-logging-format
     "I",   # isort
+    "ICN", # flake8-import-conventions
+    "INP", # flake8-no-pep420
+    "ISC", # flake8-implicit-str-concat
     "LOG", # flake8-logging
     "PYI", # flake8-pyi
     "T20", # flake8-print
+    "TD",  # flake8-todos
     "UP",  # pyupgrade
+    "W",   # pycodestyle warnings
 ]
 
 [tool.pyproject-fmt]

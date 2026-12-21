@@ -1,0 +1,1 @@
+Enable Ruff's ``ERA``, ``EXE``, ``ICN``, ``INP``, ``ISC``, ``TD`` and ``W`` rule groups.
