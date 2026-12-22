@@ -68,6 +68,7 @@ line-length = 100
 
 [tool.ruff.lint]
 select = [
+    "A",   # flake8-builtins
     "D",   # pydocstyle
     "E",   # pycodestyle
     "ERA", # eradicate
@@ -79,6 +80,7 @@ select = [
     "INP", # flake8-no-pep420
     "ISC", # flake8-implicit-str-concat
     "LOG", # flake8-logging
+    "N",   # pep8-naming
     "PYI", # flake8-pyi
     "T20", # flake8-print
     "TD",  # flake8-todos

@@ -25,7 +25,7 @@ class ExecutorError(Exception):
         )
 
 
-class TimeoutExpired(ExecutorError):
+class TimeoutExpired(ExecutorError):  # noqa: N818
     """Is raised when the timeout expires while starting an executor."""
 
     _MESSAGE = "Executor {executor} timed out after {timeout} seconds"
@@ -41,7 +41,7 @@ class TimeoutExpired(ExecutorError):
         super().__init__(executor, self._MESSAGE.format(executor=executor, timeout=timeout))
 
 
-class AlreadyRunning(ExecutorError):
+class AlreadyRunning(ExecutorError):  # noqa: N818
     """Is raised when the executor seems to be already running.
 
     When some other process (not necessary executor) seems to be started with
@@ -86,7 +86,7 @@ class AlreadyRunning(ExecutorError):
         return cls(executor, message)
 
 
-class ExecutorNotRunning(ExecutorError):
+class ExecutorNotRunning(ExecutorError):  # noqa: N818
     """Raised when an operation requires a running executor."""
 
     _MESSAGE = "Executor {executor} is not running."

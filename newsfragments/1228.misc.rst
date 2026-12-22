@@ -1,0 +1,1 @@
+Enable Ruff's ``A`` and ``N`` rule groups while keeping existing public exception names unchanged.
