@@ -37,18 +37,18 @@ from mirakuru.unixsocket import UnixSocketExecutor
 __version__ = "4.0.0"
 
 __all__ = (
-    "Executor",
-    "SimpleExecutor",
-    "OutputExecutor",
-    "TCPExecutor",
-    "HTTPExecutor",
-    "PidExecutor",
-    "UnixSocketExecutor",
-    "ExecutorError",
-    "TimeoutExpired",
     "AlreadyRunning",
+    "Executor",
+    "ExecutorError",
     "ExecutorNotRunning",
+    "HTTPExecutor",
+    "OutputExecutor",
+    "PidExecutor",
     "ProcessExitedWithError",
+    "SimpleExecutor",
+    "TCPExecutor",
+    "TimeoutExpired",
+    "UnixSocketExecutor",
 )
 
 

@@ -25,7 +25,7 @@ from urllib.parse import parse_qs
 
 sys.path.append(os.getcwd())
 
-from tests.signals import block_signals  # noqa: E402
+from tests.signals import block_signals
 
 HANG_TIME = 3600
 """Seconds the hanging handler sits on a request, i.e. forever as far as a test cares."""

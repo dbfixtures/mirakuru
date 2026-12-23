@@ -28,7 +28,7 @@ def start_bounded(executor: HTTPExecutor, deadline: float) -> None:
     def run() -> None:
         try:
             executor.start()
-        except BaseException as err:  # pylint:disable=broad-except
+        except BaseException as err:  # noqa: BLE001  # pylint:disable=broad-except
             error.append(err)
 
     thread = threading.Thread(target=run, daemon=True)

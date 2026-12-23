@@ -13,6 +13,18 @@ from tests import skip_on_windows
 pytestmark = skip_on_windows(issue=1218)
 
 
+def test_executor_falls_back_when_banner_encode_raises_type_error() -> None:
+    """Keep accepting string banners with an incompatible encode method."""
+
+    class Banner(str):
+        def encode(self, encoding: str = "utf-8", errors: str = "strict") -> bytes:
+            raise TypeError(f"Unsupported encoding options: {encoding=}, {errors=}")
+
+    executor = OutputExecutor("unused", Banner("ready"))
+
+    assert executor._banner_bytes.fullmatch(b"ready") is not None
+
+
 def test_executor_waits_for_process_output() -> None:
     """Check if executor waits for specified output."""
     command = 'bash -c "sleep 2 && echo foo && echo bar && sleep 100"'

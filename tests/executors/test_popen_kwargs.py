@@ -40,7 +40,7 @@ def test_additional_popen_kwargs_are_passed_through(command: str | list[str]) ->
 
         with SimpleExecutor(command, popen_kwargs=popen_kwargs):
             assert popen_mock.called
-            args, kwargs = popen_mock.call_args
+            _args, kwargs = popen_mock.call_args
 
             assert kwargs.get("shell") is False
 
