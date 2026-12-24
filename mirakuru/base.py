@@ -88,7 +88,8 @@ def cleanup_subprocesses() -> None:
     from mirakuru.base_env import processes_with_env
     from mirakuru.compat import SIGKILL
 
-    pids = processes_with_env(ENV_UUID, str(os.getpid()))
+    # The colon ends the PID, so that a longer PID with the same start does not match.
+    pids = processes_with_env(ENV_UUID, f"{os.getpid()}:")
     for pid in pids:
         try:
             os.kill(pid, SIGKILL)
