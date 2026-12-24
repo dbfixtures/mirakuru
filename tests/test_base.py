@@ -57,14 +57,13 @@ def test_cleanup_subprocesses_kills_only_own_processes(
         "longer pid, same start": f"{pid}1:7d9f1c1e-0000-4000-8000-000000000000",
         "longer pid, same end": f"1{pid}:7d9f1c1e-0000-4000-8000-000000000000",
     }
-    processes = {
-        name: subprocess.Popen(SLEEP_300, env={**os.environ, ENV_UUID: tag})
-        for name, tag in tags.items()
-    }
-    ps_output = "\n".join(
-        f"{process.pid} python {ENV_UUID}={tags[name]}" for name, process in processes.items()
-    )
+    processes: dict[str, subprocess.Popen[bytes]] = {}
     try:
+        for name, tag in tags.items():
+            processes[name] = subprocess.Popen(SLEEP_300, env={**os.environ, ENV_UUID: tag})
+        ps_output = "\n".join(
+            f"{process.pid} python {ENV_UUID}={tags[name]}" for name, process in processes.items()
+        )
         with (
             patch("mirakuru.base_env.processes_with_env", new=find_processes),
             patch("mirakuru.base_env.subprocess.check_output", return_value=ps_output.encode()),
