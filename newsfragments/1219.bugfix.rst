@@ -1,0 +1,1 @@
+``UnixSocketExecutor`` now raises ``RuntimeError`` at construction when Python lacks ``socket.AF_UNIX``, instead of failing with ``AttributeError`` during the first readiness check.

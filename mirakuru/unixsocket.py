@@ -15,7 +15,7 @@
 
 # You should have received a copy of the GNU Lesser General Public License
 # along with mirakuru.  If not, see <http://www.gnu.org/licenses/>.
-"""TCP Socket executor definition."""
+"""Unix domain socket executor definition."""
 
 import logging
 import socket
@@ -51,8 +51,15 @@ class UnixSocketExecutor(Executor):
             default is `signal.SIGTERM`
         :param int sig_kill: signal used to kill process run by the executor.
             default is `signal.SIGKILL` (`signal.SIGTERM` on Windows)
+        :raises RuntimeError: if Python lacks Unix domain socket support.
         """
+        if not hasattr(socket, "AF_UNIX"):
+            raise RuntimeError(
+                "UnixSocketExecutor requires Unix domain sockets (socket.AF_UNIX). "
+                "Use TCPExecutor if the service listens on a TCP port."
+            )
         super().__init__(command, **kwargs)
+        self._socket_family = socket.AF_UNIX
         self.socket = socket_name
 
     def pre_start_check(self) -> bool:
@@ -63,7 +70,7 @@ class UnixSocketExecutor(Executor):
             Process will be considered started, when it'll be able to accept
             Unix Socket connections as defined in initializer.
         """
-        exec_sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        exec_sock = socket.socket(self._socket_family, socket.SOCK_STREAM)
         try:
             exec_sock.connect(self.socket)
             return True

@@ -1,20 +1,27 @@
-"""TCPExecutor tests.
+"""UnixSocketExecutor tests."""
 
-Some of these tests run ``nc``: when running Debian, make sure the
-``netcat-openbsd`` package is used, not ``netcat-traditional``.
-"""
-
+import socket
 import sys
 
 import pytest
 
 from mirakuru import TimeoutExpired
 from mirakuru.unixsocket import UnixSocketExecutor
-from tests import TEST_SOCKET_SERVER_PATH, skip_on_windows
+from tests import TEST_SOCKET_SERVER_PATH
 
-pytestmark = skip_on_windows(issue=1219)
+needs_unix_sockets = pytest.mark.skipif(
+    not hasattr(socket, "AF_UNIX"), reason="Python does not support Unix domain sockets."
+)
 
 
+def test_requires_unix_sockets(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Reject construction when Python lacks Unix domain socket support."""
+    monkeypatch.delattr(socket, "AF_UNIX", raising=False)
+    with pytest.raises(RuntimeError, match=r"Unix domain sockets.*TCPExecutor"):
+        UnixSocketExecutor("server", socket_name="server.sock")
+
+
+@needs_unix_sockets
 def test_start_and_wait(
     tmp_path_factory: pytest.TempPathFactory,
 ) -> None:
@@ -26,6 +33,7 @@ def test_start_and_wait(
         assert executor.running() is True
 
 
+@needs_unix_sockets
 def test_start_and_timeout(
     tmp_path_factory: pytest.TempPathFactory,
 ) -> None:

@@ -383,6 +383,11 @@ Windows support
 
 The Windows column in the executors table under `Usage`_ shows which executors run on Windows.
 
+``UnixSocketExecutor`` requires Unix domain sockets. On Windows builds of Python without
+``socket.AF_UNIX``, constructing it raises ``RuntimeError``. If the service also listens on
+a TCP port, consider ``TCPExecutor``. Its Windows support is tracked in
+`#1215 <https://github.com/dbfixtures/mirakuru/issues/1215>`_.
+
 On Windows, stopping or killing a process with a signal such as the default ``SIGTERM`` ends
 it at once with ``TerminateProcess``, so it can't shut down gracefully. Its exit code is then
 the signal's number, not the negative number POSIX gives, and ``stop()`` expects that.
