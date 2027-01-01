@@ -1,0 +1,1 @@
+Kill only the processes started by the exiting Python process in the exit cleanup, not those of other processes whose ``mirakuru_uuid`` contains its PID.

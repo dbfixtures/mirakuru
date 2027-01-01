@@ -44,7 +44,7 @@ def processes_with_env_psutil(env_name: str, env_value: str) -> set[int]:
     :param str env_name: name of environment variable to be found
     :param str env_value: environment variable value prefix
     :return: process identifiers (PIDs) of processes that have certain
-             environment variable equal certain value
+             environment variable starting with certain value
     :rtype: set
     """
     pids = set()
@@ -68,7 +68,7 @@ def processes_with_env_psutil(env_name: str, env_value: str) -> set[int]:
             raise
         else:
             penv = pinfo.get("environ")
-            if penv and env_value in penv.get(env_name, ""):
+            if penv and penv.get(env_name, "").startswith(env_value):
                 pids.add(pinfo["pid"])
 
     return pids
@@ -84,7 +84,7 @@ def processes_with_env_ps(env_name: str, env_value: str) -> set[int]:
     :param str env_name: name of environment variable to be found
     :param str env_value: environment variable value prefix
     :return: process identifiers (PIDs) of processes that have certain
-             environment variable equal certain value
+             environment variable starting with certain value
     :rtype: set
     """
     pids: set[int] = set()
